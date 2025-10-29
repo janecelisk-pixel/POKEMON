@@ -1,0 +1,20 @@
+{
+  "pokemon": [
+    {
+      "id": 1,
+      "forms": [
+        {
+          "name": "Bulbasaur",
+          "model": "https://.../regular/1.glb",
+          "formName": "regular"
+        },
+        {
+          "name": "Shiny Bulbasaur",
+          "model": "https://.../shiny/1.glb",
+          "formName": "shiny"
+        }
+      ]
+    }
+
+  ]
+}

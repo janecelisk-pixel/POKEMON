@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Pokémon 3D Viewer</title>
+  <script type="module" src="https://unpkg.com/@google/model-viewer/dist/model-viewer.min.js"></script>
+  <style>
+  
+    body {
+      margin: 0;
+      padding: 0;
+      font-family: 'Poppins', sans-serif;
+      background: linear-gradient(180deg, #a9d9ff, #5dade2);
+      color: #fff;
+      text-align: center;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+    .logo {
+      width: 400px;
+      margin-top: 30px;
+      filter: drop-shadow(0 0 25px rgba(255, 255, 255, 0.8));
+      animation: aparecerLogo 2s ease forwards;
+    }
+
+    @keyframes aparecerLogo {
+      from {
+        opacity: 0;
+        transform: translateY(-40px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .container {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 25px;
+      padding: 40px;
+      width: 100%;
+      box-sizing: border-box;
+    }
+    .card {
+      background: rgba(255, 255, 255, 0.12);
+      border: 2px solid rgba(255, 255, 255, 0.4);
+      border-radius: 16px;
+      box-shadow:
+        0 0 15px rgba(255, 255, 255, 0.3),
+        inset 0 0 25px rgba(255, 255, 255, 0.2);
+      padding: 15px;
+      width: 250px;
+      transition: transform 0.3s, box-shadow 0.3s;
+      backdrop-filter: blur(8px);
+    }
+
+    .card:hover {
+      transform: translateY(-10px);
+      box-shadow:
+        0 0 25px rgba(255, 255, 255, 0.6),
+        inset 0 0 35px rgba(255, 255, 255, 0.3);
+    }
+
+    .card h2 {
+      font-size: 1.3rem;
+      color: #fff;
+      text-shadow: 0 0 8px rgba(255, 255, 255, 0.6);
+      margin-bottom: 10px;
+    }
+
+    .card p {
+      color: #eaf6ff;
+      font-size: 14px;
+      margin-top: 10px;
+    }
+
+    model-viewer {
+      width: 220px;
+      height: 220px;
+      background: radial-gradient(circle, #e3f4ff, #85c1e9);
+      border-radius: 10px;
+      box-shadow: 0 0 20px rgba(255, 255, 255, 0.4);
+    }
+
+    /* Loader y error */
+    .loading,
+    .error {
+      font-size: 18px;
+      color: #fff;
+      margin-top: 50px;
+      text-shadow: 0 0 10px rgba(255, 255, 255, 0.5);
+    }
+
+    /* ✨ Enlace */
+    a {
+      color: #ffffff;
+      text-decoration: underline;
+      transition: 0.3s;
+    }
+
+    a:hover {
+      color: #eaf6ff;
+    }
+  </style>
+</head>
+<body>
+  <img class="logo" src="https://upload.wikimedia.org/wikipedia/commons/9/98/International_Pok%C3%A9mon_logo.svg" alt="Logo Pokémon" />
+
+  <p>Modelos 3D obtenidos desde <a href="https://pokemon-3d-api.onrender.com/v1/pokemon" target="_blank">Pokemon 3D API</a></p>
+
+  <div id="pokemon-container" class="container">
+    <p class="loading">Cargando modelos 3D...</p>
+  </div>
+
+  <script>
+    const API_URL = "https://pokemon-3d-api.onrender.com/v1/pokemon";
+    const container = document.getElementById("pokemon-container");
+
+    async function loadPokemon3D() {
+      try {
+        const res = await fetch(API_URL);
+        if (!res.ok) throw new Error("Error HTTP " + res.status);
+        const data = await res.json();
+
+        container.innerHTML = "";
+
+        data.slice(0, 10).forEach(poke => {
+          poke.forms.forEach(form => {
+            const card = document.createElement("div");
+            card.className = "card";
+
+            card.innerHTML = `
+              <h2>${form.name}</h2>
+              <model-viewer src="${form.model}"
+                            alt="${form.name}"
+                            auto-rotate
+                            camera-controls
+                            shadow-intensity="1">
+              </model-viewer>
+              <p>${form.formName}</p>
+            `;
+
+            container.appendChild(card);
+          });
+        });
+      } catch (err) {
+        container.innerHTML = `<p class="error">Error al obtener los datos: ${err.message}</p>`;
+      }
+    }
+
+    loadPokemon3D();
+  </script>
+
+</body>
+</html>
